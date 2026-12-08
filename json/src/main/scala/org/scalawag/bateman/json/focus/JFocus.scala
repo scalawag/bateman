@@ -159,6 +159,8 @@ object JFocus {
 //======================================================================================================================
 
 final case class JRootFocus[+A <: JAny] private[bateman] (value: A) extends JFocus[A] {
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
+
   type Refocused[+X <: JAny] = JRootFocus[X]
   override val pointer: JPointer = JPointer.Root
   override def parentOption: Option[JFocus[JAny]] = None
@@ -192,6 +194,7 @@ final case class JFieldFocus[+A <: JAny, +P <: JFocus[JObject]] private[json] (
     parent: P
 ) extends JChildFocus[A, P] {
   type Refocused[+X <: JAny] = JFieldFocus[X, P @scala.annotation.unchecked.uncheckedVariance]
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
   val pointer: JPointer = parent.pointer.field(name.value)
 
   override def narrow[B <: JAny: ClassTag: Summoner]: JResult[JFieldFocus[B, P]] =
@@ -219,6 +222,7 @@ final case class JItemFocus[+A <: JAny, +P <: JFocus[JArray]] private[json] (
     parent: P
 ) extends JChildFocus[A, P] {
   type Refocused[+X <: JAny] = JItemFocus[X, P @scala.annotation.unchecked.uncheckedVariance]
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
   val pointer: JPointer = parent.pointer.item(index)
 
   override def narrow[B <: JAny: ClassTag: Summoner]: JResult[JItemFocus[B, P]] =

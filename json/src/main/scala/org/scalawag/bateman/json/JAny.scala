@@ -192,6 +192,8 @@ case object JNumber extends JType {
   */
 
 final case class JArray private[bateman] (items: List[JAny], location: Option[JLocation]) extends JAny {
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
+
   override val jType: JType = JArray
 
   def length: Int =
@@ -261,6 +263,7 @@ case object JArray extends JType {
   */
 
 final case class JField(name: JString, value: JAny) {
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
   def stripLocation: JField = JField(name.stripLocation, value.stripLocation)
 }
 
@@ -271,6 +274,8 @@ final case class JField(name: JString, value: JAny) {
   */
 
 final case class JObject private[bateman] (fieldList: List[JField], location: Option[JLocation]) extends JAny {
+  override lazy val hashCode: Int = scala.util.hashing.MurmurHash3.productHash(this)
+
   override val jType: JType = JObject
 
   /** Throws IndexOutOfBoundException is the index is out of bounds. */
