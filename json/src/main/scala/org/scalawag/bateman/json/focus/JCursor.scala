@@ -42,11 +42,13 @@ object JCursor {
       val (newRootOpt, bValues) =
         me.foci
           .foldr(Eval.now((None: Option[JAny], List.empty[B]))) { (f, accEval) =>
-            val (lastRoot, bVals) = accEval.value
-            // First time through, we just use the focus. From then on, we replicate the path in the last root.
-            val replicated = lastRoot.map(r => f.replicate(r).map(_ => f.value)).getOrElse(f)
-            val mod = replicated.replace(fn(replicated))
-            Eval.now((Some(mod.root.value), mod.value :: bVals))
+            accEval.map {
+              case (lastRoot, bVals) =>
+                // First time through, we just use the focus. From then on, we replicate the path in the last root.
+                val replicated = lastRoot.map(r => f.replicate(r).map(_ => f.value)).getOrElse(f)
+                val mod = replicated.replace(fn(replicated))
+                (Some(mod.root.value), mod.value :: bVals)
+            }
           }
           .value
 
@@ -67,7 +69,7 @@ object JCursor {
       val newRoot =
         me.foci
           .foldr(Eval.now(None.rightNec): Eval[JResult[Option[JFocus[JAny]]]]) { (f, acc) =>
-            Eval.now(acc.value.flatMap { lastFocus =>
+            acc.map(_.flatMap { lastFocus =>
               // First time through, we just use the focus. From then on, we replicate the path in the last root.
               val replicated = lastFocus.map(acc => f.replicate(acc.root.value)).getOrElse(f)
               val modified = replicated.delete()

@@ -14,9 +14,8 @@
 
 package test.json.focus
 
-
 import org.scalawag.bateman.json._
-import org.scalawag.bateman.json.focus.{JCursor, JFocus}
+import org.scalawag.bateman.json.focus.{JCursor, JFocus, JRootFocus}
 import org.scalawag.bateman.json.lens._
 import test.json.BatemanTestBase
 
@@ -146,7 +145,9 @@ class JCursorTest extends BatemanTestBase {
       // After deleting all "a" fields, none should remain
       root("deep" ~> * ~> * ~> "a".**).shouldSucceed.foci shouldBe empty
       // But the containing objects should still exist
-      root("deep" ~> * ~> *).shouldSucceed.foci should have size 6
+      val parents = root("deep" ~> * ~> *).shouldSucceed.foci
+      parents should have size 6
+      deleted.foci shouldBe parents
     }
 
     it("should delete array items and shrink the arrays") {
@@ -157,6 +158,9 @@ class JCursorTest extends BatemanTestBase {
       // After deleting all items, the parent array should be empty
       val root = deleted.root.get
       root("g" ~> narrowTo[JArray]).shouldSucceed.value.items shouldBe empty
+      val parent = root("g").shouldSucceed
+      // The three items shared one parent, so only one focus should have been returned
+      deleted.foci shouldBe List(parent)
     }
 
     it("should succeed with no changes for empty cursor") {
@@ -270,6 +274,25 @@ class JCursorTest extends BatemanTestBase {
       val lens: JCursorLens[Option, JAny, JAny] = "nonexistent".?
       val cursor: JCursor[Option, JAny] = json(lens).shouldSucceed
       cursor.foci shouldBe None
+    }
+  }
+
+  describe("long lists") {
+    def makeInput(size: Int): JRootFocus[JObject] = {
+      import org.scalawag.bateman.json.syntax._
+      JObject("data" -> List.tabulate(size)(identity).toJAny).asRootFocus
+    }
+
+    it("should modify a long list without overflowing the stack") {
+      val modified = makeInput(3000)("data" ~> *).shouldSucceed.modify(_ => JNull)
+      modified.foci should have size 3000
+      modified.root.get("data" ~> *).shouldSucceed.values.toSet shouldBe Set(JNull)
+    }
+
+    it("should delete a long list without overflowing the stack") {
+      val deleted = makeInput(3000)("data" ~> *).shouldSucceed.delete().shouldSucceed
+      deleted.foci.map(_.pointer) shouldBe List(JPointer.Root / "data")
+      deleted.root.get("data" ~> narrowTo[JArray]).shouldSucceed.value.items shouldBe empty
     }
   }
 
