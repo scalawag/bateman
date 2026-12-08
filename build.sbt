@@ -24,16 +24,16 @@ Global / concurrentRestrictions := Tags.limitAll(2) :: Nil
 
 val Versions = new Object {
   val cats = "2.13.0"
-  val circe = "0.14.14"
-  val enumeratum = "1.9.1"
-  val scalatest = "3.2.19"
-  val scalamock = "7.4.0"
+  val circe = "0.14.15"
+  val enumeratum = "1.9.7"
+  val scalatest = "3.2.20"
+  val scalamock = "7.5.5"
   val shapeless = "2.3.13"
   val shapeless3 = "3.5.0"
-  val scalacheck = "1.18.1"
-  val scala212 = "2.12.19"
-  val scala213 = "2.13.17"
-  val scala3 = "3.3.4"
+  val scalacheck = "1.19.0"
+  val scala212 = "2.12.21"
+  val scala213 = "2.13.18"
+  val scala3 = "3.3.9"
 }
 
 val jvmScalaVersions = Seq(Versions.scala212, Versions.scala213, Versions.scala3)
@@ -120,8 +120,8 @@ val json = projectMatrix
     ),
     libraryDependencies ++= Seq(
       "org.typelevel" %%% "cats-laws" % Versions.cats,
-      "org.typelevel" %%% "discipline-scalatest" % "2.2.0",
-      "org.scalatestplus" %% "scalacheck-1-17" % "3.2.15.0",
+      "org.typelevel" %%% "discipline-scalatest" % "2.3.0",
+      "org.scalatestplus" %% "scalacheck-1-19" % "3.2.20.0",
     ).map(_ % Test),
     libraryDependencies ++= {
       if (virtualAxes.value.contains(VirtualAxis.js)) {
@@ -209,7 +209,7 @@ val jsonGeneric = projectMatrix
       } else
         Seq.empty
     },
-    libraryDependencies += "com.lihaoyi" %%% "sourcecode" % "0.3.0" % Test
+    libraryDependencies += "com.lihaoyi" %%% "sourcecode" % "0.3.1" % Test
   )
   .jvmPlatform(scalaVersions = jvmScalaVersions)
   .jsPlatform(scalaVersions = jsScalaVersions, scalaJSLinkerConfig ~= { _.withBatchMode(true) })
