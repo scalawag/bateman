@@ -17,7 +17,6 @@ package org.scalawag.bateman.jsonapi.generic.decoding
 import cats.syntax.parallel._
 import cats.syntax.either._
 import cats.Functor
-import cats.data.NonEmptyChain
 import org.scalawag.bateman.json.lens._
 import org.scalawag.bateman.jsonapi.lens._
 import org.scalawag.bateman.jsonapi.MissingIncludedResourceObject

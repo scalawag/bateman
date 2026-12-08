@@ -19,8 +19,6 @@ import org.scalawag.bateman.json.generic.{Config, DiscriminatorCollision, Missin
 import org.scalawag.bateman.json.generic.Discriminators._
 import test.json.BatemanTestBase
 
-import scala.reflect.{ClassTag, classTag}
-
 object DiscriminatorsTest {
   sealed trait Animal
   case class Dog(name: String) extends Animal
